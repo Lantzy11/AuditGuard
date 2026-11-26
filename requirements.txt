@@ -1,0 +1,14 @@
+# AuditGuard Requirements
+# Phase 4: Complete Dashboard Implementation
+
+# Core dependencies
+streamlit>=1.28.0
+pandas>=2.0.0
+plotly>=5.17.0
+
+# Testing
+pytest>=7.4.0
+
+# Already installed from previous phases:
+# - pandas (Phase 1)
+# - pytest (Phase 1)

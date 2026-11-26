@@ -1,0 +1,12 @@
+metric,count
+Total Alerts,125
+Severity: High,101
+Severity: Medium,24
+Status: New,122
+Status: Resolved,1
+Status: Under Review,2
+Rule: atypical_downloads,1
+Rule: bulk_access,1
+Rule: policy_violation,99
+Rule: unusual_hours,24
+Unique Users,8
