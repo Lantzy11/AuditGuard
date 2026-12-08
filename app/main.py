@@ -7,6 +7,15 @@ Professional enterprise-style security monitoring dashboard for
 insider threat detection and audit log analysis.
 """
 
+import sys
+from pathlib import Path
+
+# Add repository root to Python path for Streamlit Cloud deployment
+# This ensures 'app' and 'src' packages can be imported correctly
+repo_root = Path(__file__).parent.parent
+if str(repo_root) not in sys.path:
+    sys.path.insert(0, str(repo_root))
+
 import streamlit as st
 from app.utils.session import init_session_state, is_authenticated, get_current_user
 from app.utils.styling import apply_custom_css
