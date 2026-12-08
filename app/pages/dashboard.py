@@ -134,40 +134,61 @@ def render_severity_distribution(summary):
     
     st.markdown("""
     <div class="content-card">
-        <h3 style="margin: 0 0 1rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600;">
-            Alert Severity Distribution
+        <h3 style="margin: 0 0 1.25rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.25rem;">📊</span> Alert Severity Distribution
         </h3>
     """, unsafe_allow_html=True)
     
     severity_data = summary['by_severity']
     
     if severity_data:
+        # Include critical severity
         df = pd.DataFrame([
+            {'Severity': 'Critical', 'Count': severity_data.get('critical', 0), 'Color': '#DC2626'},
             {'Severity': 'High', 'Count': severity_data.get('high', 0), 'Color': '#EF4444'},
             {'Severity': 'Medium', 'Count': severity_data.get('medium', 0), 'Color': '#F59E0B'},
             {'Severity': 'Low', 'Count': severity_data.get('low', 0), 'Color': '#10B981'}
         ])
         
-        fig = go.Figure(data=[go.Pie(
-            labels=df['Severity'],
-            values=df['Count'],
-            hole=0.5,
-            marker=dict(colors=df['Color']),
-            textinfo='label+percent',
-            textfont=dict(size=14, family='Arial, sans-serif'),
-            hovertemplate='<b>%{label}</b><br>Count: %{value}<br>Percentage: %{percent}<extra></extra>'
-        )])
+        # Filter out zero values for cleaner chart
+        df = df[df['Count'] > 0]
         
-        fig.update_layout(
-            showlegend=True,
-            height=300,
-            margin=dict(t=10, b=10, l=10, r=10),
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)',
-            font=dict(family='Arial, sans-serif', size=12, color='#4A5568')
-        )
-        
-        st.plotly_chart(fig, use_container_width=True, key="severity_chart")
+        if not df.empty:
+            fig = go.Figure(data=[go.Pie(
+                labels=df['Severity'],
+                values=df['Count'],
+                hole=0.5,
+                marker=dict(
+                    colors=df['Color'],
+                    line=dict(color='white', width=2)
+                ),
+                textinfo='label+percent',
+                textfont=dict(size=14, family='Arial, sans-serif', color='white'),
+                textposition='inside',
+                hovertemplate='<b>%{label}</b><br>Count: %{value}<br>Percentage: %{percent}<extra></extra>',
+                pull=[0.05 if s == 'Critical' else 0.02 if s == 'High' else 0 for s in df['Severity']]
+            )])
+            
+            fig.update_layout(
+                showlegend=True,
+                legend=dict(
+                    orientation="h",
+                    yanchor="bottom",
+                    y=-0.2,
+                    xanchor="center",
+                    x=0.5,
+                    font=dict(size=12, color='#4A5568')
+                ),
+                height=320,
+                margin=dict(t=10, b=50, l=10, r=10),
+                paper_bgcolor='rgba(0,0,0,0)',
+                plot_bgcolor='rgba(0,0,0,0)',
+                font=dict(family='Arial, sans-serif', size=12, color='#4A5568')
+            )
+            
+            st.plotly_chart(fig, use_container_width=True, key="severity_chart")
+        else:
+            st.info("No severity data to display")
     else:
         st.info("No severity data available")
     
@@ -179,8 +200,8 @@ def render_status_distribution(summary):
     
     st.markdown("""
     <div class="content-card">
-        <h3 style="margin: 0 0 1rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600;">
-            Alert Status Distribution
+        <h3 style="margin: 0 0 1.25rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.25rem;">📈</span> Alert Status Distribution
         </h3>
     """, unsafe_allow_html=True)
     
@@ -193,26 +214,49 @@ def render_status_distribution(summary):
             {'Status': 'Resolved', 'Count': status_data.get('resolved', 0), 'Color': '#10B981'}
         ])
         
-        fig = px.bar(
-            df,
-            x='Status',
-            y='Count',
-            color='Status',
-            color_discrete_map={'New': '#3B82F6', 'Under Review': '#F59E0B', 'Resolved': '#10B981'}
-        )
+        # Filter out zero values
+        df = df[df['Count'] > 0]
         
-        fig.update_layout(
-            showlegend=False,
-            height=300,
-            margin=dict(t=10, b=10, l=10, r=10),
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)',
-            xaxis=dict(title='', tickfont=dict(size=12, color='#4A5568')),
-            yaxis=dict(title='Count', titlefont=dict(size=12, color='#4A5568'), tickfont=dict(size=12, color='#4A5568')),
-            font=dict(family='Arial, sans-serif')
-        )
-        
-        st.plotly_chart(fig, use_container_width=True, key="status_chart")
+        if not df.empty:
+            fig = px.bar(
+                df,
+                x='Status',
+                y='Count',
+                color='Status',
+                color_discrete_map={'New': '#3B82F6', 'Under Review': '#F59E0B', 'Resolved': '#10B981'},
+                text='Count'
+            )
+            
+            fig.update_traces(
+                textposition='outside',
+                textfont=dict(size=14, color='#1A202C', family='Arial, sans-serif'),
+                marker=dict(line=dict(color='white', width=1)),
+                hovertemplate='<b>%{x}</b><br>Count: %{y}<extra></extra>'
+            )
+            
+            fig.update_layout(
+                showlegend=False,
+                height=320,
+                margin=dict(t=20, b=10, l=10, r=10),
+                paper_bgcolor='rgba(0,0,0,0)',
+                plot_bgcolor='rgba(0,0,0,0)',
+                xaxis=dict(
+                    title='',
+                    tickfont=dict(size=12, color='#4A5568'),
+                    showgrid=False
+                ),
+                yaxis=dict(
+                    title=dict(text='Count', font=dict(size=12, color='#4A5568')),
+                    tickfont=dict(size=12, color='#4A5568'),
+                    showgrid=True,
+                    gridcolor='rgba(0,0,0,0.05)'
+                ),
+                font=dict(family='Arial, sans-serif')
+            )
+            
+            st.plotly_chart(fig, use_container_width=True, key="status_chart")
+        else:
+            st.info("No status data to display")
     else:
         st.info("No status data available")
     
@@ -224,8 +268,8 @@ def render_rule_distribution(summary):
     
     st.markdown("""
     <div class="content-card">
-        <h3 style="margin: 0 0 1rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600;">
-            Detection Rule Distribution
+        <h3 style="margin: 0 0 1.25rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.25rem;">🔍</span> Detection Rule Distribution
         </h3>
     """, unsafe_allow_html=True)
     
@@ -243,17 +287,34 @@ def render_rule_distribution(summary):
             y='Rule',
             orientation='h',
             color='Count',
-            color_continuous_scale='Blues'
+            color_continuous_scale=[[0, '#E0F2FE'], [0.5, '#3B82F6'], [1, '#1E40AF']],
+            text='Count'
+        )
+        
+        fig.update_traces(
+            textposition='outside',
+            textfont=dict(size=12, color='#1A202C'),
+            marker=dict(line=dict(color='white', width=1)),
+            hovertemplate='<b>%{y}</b><br>Count: %{x}<extra></extra>'
         )
         
         fig.update_layout(
             showlegend=False,
-            height=300,
+            height=320,
             margin=dict(t=10, b=10, l=10, r=10),
             paper_bgcolor='rgba(0,0,0,0)',
             plot_bgcolor='rgba(0,0,0,0)',
-            xaxis=dict(title='Count', titlefont=dict(size=12, color='#4A5568'), tickfont=dict(size=12, color='#4A5568')),
-            yaxis=dict(title='', tickfont=dict(size=12, color='#4A5568')),
+            xaxis=dict(
+                title=dict(text='Count', font=dict(size=12, color='#4A5568')),
+                tickfont=dict(size=12, color='#4A5568'),
+                showgrid=True,
+                gridcolor='rgba(0,0,0,0.05)'
+            ),
+            yaxis=dict(
+                title='',
+                tickfont=dict(size=12, color='#4A5568'),
+                showgrid=False
+            ),
             font=dict(family='Arial, sans-serif'),
             coloraxis_showscale=False
         )
@@ -270,8 +331,8 @@ def render_timeline_chart(alerts):
     
     st.markdown("""
     <div class="content-card">
-        <h3 style="margin: 0 0 1rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600;">
-            Alert Timeline
+        <h3 style="margin: 0 0 1.25rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.25rem;">📅</span> Alert Timeline
         </h3>
     """, unsafe_allow_html=True)
     
@@ -294,16 +355,28 @@ def render_timeline_chart(alerts):
         
         fig.update_traces(
             line=dict(color='#3285D1', width=3),
-            marker=dict(size=8, color='#3285D1')
+            marker=dict(size=10, color='#3285D1', line=dict(color='white', width=2)),
+            fill='tozeroy',
+            fillcolor='rgba(50, 133, 209, 0.1)',
+            hovertemplate='<b>%{x|%Y-%m-%d}</b><br>Alerts: %{y}<extra></extra>'
         )
         
         fig.update_layout(
-            height=300,
+            height=320,
             margin=dict(t=10, b=10, l=10, r=10),
             paper_bgcolor='rgba(0,0,0,0)',
             plot_bgcolor='rgba(0,0,0,0)',
-            xaxis=dict(title='Date', titlefont=dict(size=12, color='#4A5568'), tickfont=dict(size=12, color='#4A5568')),
-            yaxis=dict(title='Alerts', titlefont=dict(size=12, color='#4A5568'), tickfont=dict(size=12, color='#4A5568')),
+            xaxis=dict(
+                title=dict(text='Date', font=dict(size=12, color='#4A5568')),
+                tickfont=dict(size=12, color='#4A5568'),
+                showgrid=False
+            ),
+            yaxis=dict(
+                title=dict(text='Alerts', font=dict(size=12, color='#4A5568')),
+                tickfont=dict(size=12, color='#4A5568'),
+                showgrid=True,
+                gridcolor='rgba(0,0,0,0.05)'
+            ),
             font=dict(family='Arial, sans-serif'),
             hovermode='x unified'
         )
@@ -320,8 +393,8 @@ def render_recent_alerts(alerts):
     
     st.markdown("""
     <div class="content-card">
-        <h3 style="margin: 0 0 1rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600;">
-            Recent Alerts
+        <h3 style="margin: 0 0 1.25rem 0; color: #1A202C; font-size: 1.125rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.25rem;">🚨</span> Recent Alerts
         </h3>
     """, unsafe_allow_html=True)
     
@@ -329,16 +402,31 @@ def render_recent_alerts(alerts):
         # Get most recent 10 alerts
         recent = sorted(alerts, key=lambda x: x['timestamp'], reverse=True)[:10]
         
-        # Create display dataframe
+        # Create display dataframe with icons
+        severity_icons = {
+            'critical': '🔴',
+            'high': '⚠️',
+            'medium': '⚡',
+            'low': 'ℹ️'
+        }
+        status_icons = {
+            'new': '🆕',
+            'under_review': '👁️',
+            'resolved': '✅'
+        }
+        
         display_data = []
         for alert in recent:
             ts = pd.to_datetime(alert['timestamp'])
+            severity_lower = alert['severity'].lower()
+            status_normalized = alert['status'].lower()
+            
             display_data.append({
                 'Time': ts.strftime('%Y-%m-%d %H:%M'),
                 'User': alert['username'],
                 'Rule': alert['rule_name'].replace('_', ' ').title(),
-                'Severity': alert['severity'].upper(),
-                'Status': alert['status'].replace('_', ' ').title(),
+                'Severity': f"{severity_icons.get(severity_lower, '•')} {alert['severity'].upper()}",
+                'Status': f"{status_icons.get(status_normalized, '•')} {alert['status'].replace('_', ' ').title()}",
                 'Description': alert['description'][:60] + '...' if len(alert['description']) > 60 else alert['description']
             })
         
@@ -348,13 +436,21 @@ def render_recent_alerts(alerts):
             df,
             use_container_width=True,
             hide_index=True,
-            height=400
+            height=400,
+            column_config={
+                'Time': st.column_config.TextColumn('Time', width='medium'),
+                'User': st.column_config.TextColumn('User', width='medium'),
+                'Rule': st.column_config.TextColumn('Detection Rule', width='medium'),
+                'Severity': st.column_config.TextColumn('Severity', width='small'),
+                'Status': st.column_config.TextColumn('Status', width='small'),
+                'Description': st.column_config.TextColumn('Description', width='large')
+            }
         )
         
         st.markdown("""
-        <div style="margin-top: 1rem; text-align: center;">
-            <p style="color: #718096; font-size: 0.875rem;">
-                Navigate to <strong>Alert Management</strong> to view all alerts and details
+        <div style="margin-top: 1rem; padding: 1rem; background: #F0F9FF; border-radius: 8px; text-align: center;">
+            <p style="color: #0369A1; font-size: 0.9375rem; margin: 0; font-weight: 500;">
+                💡 Navigate to <strong>Alert Management</strong> to view all alerts and investigation details
             </p>
         </div>
         """, unsafe_allow_html=True)

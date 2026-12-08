@@ -50,10 +50,60 @@ def apply_custom_css():
     [data-testid="stSidebar"] {
         background: linear-gradient(180deg, var(--primary-dark) 0%, var(--secondary-navy) 100%);
         padding-top: 1rem;
+        display: block !important;  /* Ensure sidebar is visible when rendered */
+        visibility: visible !important;
+    }
+    
+    /* Make sidebar collapse button MORE VISIBLE */
+    [data-testid="stSidebar"] [data-testid="collapsedControl"] {
+        background: var(--accent-blue) !important;
+        color: white !important;
+        border-radius: 0 8px 8px 0 !important;
+        padding: 1rem 0.5rem !important;
+        font-size: 1.5rem !important;
+        box-shadow: 2px 2px 10px rgba(0,0,0,0.3) !important;
+        z-index: 999999 !important;
+    }
+    
+    /* Style the collapsed sidebar button (when sidebar is hidden) */
+    button[kind="header"] {
+        background: var(--accent-blue) !important;
+        color: white !important;
+        border-radius: 0 8px 8px 0 !important;
+        padding: 1rem 0.75rem !important;
+        font-size: 1.5rem !important;
+        box-shadow: 2px 2px 10px rgba(0,0,0,0.3) !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 4rem !important;
+        z-index: 999999 !important;
+        border: none !important;
+    }
+    
+    button[kind="header"]:hover {
+        background: var(--primary-dark) !important;
+        transform: scale(1.1) !important;
     }
     
     [data-testid="stSidebar"] > div:first-child {
         background: transparent;
+    }
+    
+    /* CRITICAL: Remove ALL excessive spacing in sidebar */
+    [data-testid="stSidebar"] .element-container {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+        gap: 0 !important;
+    }
+    
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
     }
     
     /* Sidebar Text */
@@ -71,24 +121,43 @@ def apply_custom_css():
         font-weight: 600;
     }
     
-    /* Navigation Buttons */
+    /* Navigation Buttons - Aggressive spacing control */
+    [data-testid="stSidebar"] .stButton {
+        margin-top: 0 !important;
+        margin-bottom: 0.5rem !important;
+        padding: 0 !important;
+    }
+    
     [data-testid="stSidebar"] .stButton > button {
         width: 100%;
         text-align: left;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.5rem;
+        padding: 0.625rem 1rem !important;
+        margin: 0 !important;
         background: rgba(255, 255, 255, 0.1);
         color: white !important;
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 8px;
         font-weight: 500;
+        font-size: 0.9375rem;
         transition: all 0.2s ease;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        line-height: 44px !important;
     }
     
     [data-testid="stSidebar"] .stButton > button:hover {
         background: var(--accent-blue);
         border-color: var(--accent-blue);
         transform: translateX(4px);
+    }
+    
+    /* Remove gap from button parent containers */
+    [data-testid="stSidebar"] div:has(> .stButton) {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
     }
     
     /* Page Header */
@@ -160,6 +229,19 @@ def apply_custom_css():
     }
     
     /* Severity Badges */
+    .severity-critical {
+        background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+        color: white;
+        padding: 0.375rem 0.875rem;
+        border-radius: 6px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+    }
+    
     .severity-high {
         background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
         color: white;
@@ -170,6 +252,7 @@ def apply_custom_css():
         display: inline-flex;
         align-items: center;
         gap: 0.375rem;
+        box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
     }
     
     .severity-medium {
@@ -182,6 +265,7 @@ def apply_custom_css():
         display: inline-flex;
         align-items: center;
         gap: 0.375rem;
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
     }
     
     .severity-low {
@@ -194,6 +278,7 @@ def apply_custom_css():
         display: inline-flex;
         align-items: center;
         gap: 0.375rem;
+        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
     }
     
     /* Status Badges */
@@ -533,13 +618,14 @@ def render_severity_badge(severity: str) -> str:
     Render severity badge HTML with icon.
     
     Args:
-        severity: Severity level (high, medium, low)
+        severity: Severity level (critical, high, medium, low)
         
     Returns:
         HTML string for severity badge
     """
     severity_lower = severity.lower()
     icons = {
+        'critical': '🔴',
         'high': '⚠️',
         'medium': '⚡',
         'low': 'ℹ️'
